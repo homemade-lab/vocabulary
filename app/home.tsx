@@ -8,8 +8,6 @@ import {
   LayoutGrid,
   Shapes,
   ChartNoAxesColumnIncreasing,
-  Maximize,
-  Minimize,
 } from "lucide-react";
 import { Tabs, TabsList, TabsTab, TabsPanel } from "@/components/ui/tabs";
 import { Card } from "@/components/ui/card";
@@ -23,6 +21,7 @@ import {
   pathFor,
   words,
 } from "./words";
+import AppMenu from "./menu";
 import "./book.css";
 
 // History: the URL says which tab or group is shown (see words.ts). Every entry
@@ -54,31 +53,6 @@ const currentYear = () => new Date().getFullYear();
 
 const modes = ["主题", "词性", "难度"];
 const icons = [LayoutGrid, Shapes, ChartNoAxesColumnIncreasing];
-
-function FullscreenButton() {
-  const [full, setFull] = useState(false);
-  const [canFull, setCanFull] = useState(false);
-  useEffect(() => {
-    setCanFull(document.fullscreenEnabled);
-    const sync = () => setFull(!!document.fullscreenElement);
-    document.addEventListener("fullscreenchange", sync);
-    return () => document.removeEventListener("fullscreenchange", sync);
-  }, []);
-  if (!canFull) return null;
-  return (
-    <Button
-      className="circle"
-      aria-label={full ? "退出全屏" : "全屏"}
-      onClick={() =>
-        full
-          ? document.exitFullscreen()
-          : document.documentElement.requestFullscreen()
-      }
-    >
-      {full ? <Minimize /> : <Maximize />}
-    </Button>
-  );
-}
 
 export default function Home() {
   const year = useSyncExternalStore(noopSubscribe, currentYear, currentYear);
@@ -182,7 +156,9 @@ export default function Home() {
         e.shiftKey ||
         (e.target instanceof HTMLElement &&
           (e.target.isContentEditable ||
-            e.target.matches("input, textarea, select")))
+            e.target.matches("input, textarea, select") ||
+            // The open menu handles its own keys.
+            e.target.closest('[role="menu"]')))
       )
         return;
       if (e.key === "Escape" || e.key === "Backspace") {
@@ -225,7 +201,7 @@ export default function Home() {
           >
             单词<span>悠</span>
           </a>
-          <FullscreenButton />
+          <AppMenu />
         </div>
       </header>
       <main>

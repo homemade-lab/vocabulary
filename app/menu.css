@@ -1,0 +1,79 @@
+/* The menu at the top right (app/menu.tsx). Its popup is rendered into <body>,
+   outside .book, so the book colours are written out here. */
+.menu {
+  z-index: 20;
+  outline: none;
+}
+.menu-popup {
+  min-width: 220px;
+  padding: 6px;
+  border: 1px solid #d8c5a5;
+  border-radius: 20px;
+  background: url(/illustrations/paper.svg?v=2), #fffcf3;
+  box-shadow: 0 3px 0 #eadcc3, 0 12px 28px #76441b26;
+  color: #50392c;
+  outline: none;
+  transform-origin: var(--transform-origin);
+  transition: scale 120ms ease-out, opacity 120ms ease-out;
+}
+.menu-popup[data-starting-style],
+.menu-popup[data-ending-style] {
+  scale: 0.95;
+  opacity: 0;
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 52px;
+  padding: 8px 18px 8px 14px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.menu-item[data-highlighted] {
+  background: #f4e6cc;
+}
+.menu-item:focus-visible {
+  filter: none;
+}
+.menu-item:active {
+  scale: 1;
+}
+.menu-item svg {
+  flex: none;
+  width: 21px;
+  height: 21px;
+  color: #447955;
+}
+.menu-item > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.menu-item small,
+.menu-item small [lang="en"] {
+  font-size: 13px;
+  font-weight: 500;
+  color: #8b6f56;
+}
+.menu-item .spin {
+  animation: menu-spin 0.9s linear infinite;
+}
+@keyframes menu-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-popup {
+    transition: none;
+  }
+  .menu-item .spin {
+    animation: none;
+  }
+}

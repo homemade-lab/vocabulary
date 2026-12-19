@@ -3,13 +3,13 @@
    made by scripts/font-subset.py. Bump ?v= after regenerating them so cached copies are replaced. */
 @font-face {
   font-family: "Chill Round Gothic";
-  src: url("/fonts/ChillRoundGothic-Medium.woff2?v=2") format("woff2");
+  src: url("/fonts/ChillRoundGothic-Medium.woff2?v=4") format("woff2");
   font-weight: 400 600;
   font-display: swap;
 }
 @font-face {
   font-family: "Chill Round Gothic";
-  src: url("/fonts/ChillRoundGothic-Bold.woff2?v=2") format("woff2");
+  src: url("/fonts/ChillRoundGothic-Bold.woff2?v=4") format("woff2");
   font-weight: 601 799;
   font-display: swap;
 }

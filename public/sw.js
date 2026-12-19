@@ -143,9 +143,20 @@ async function ranged(request, response) {
 // app/pwa.tsx sends every page, illustration and recording, plus the files the
 // page has loaded, once it is idle after loading.
 self.addEventListener("message", (event) => {
-  if (event.data?.type === "precache")
-    event.waitUntil(precache(event.data.urls.map(pathOf)));
+  const { type, urls, path } = event.data ?? {};
+  if (type === "precache") event.waitUntil(precache(urls.map(pathOf)));
+  if (type === "refresh") event.waitUntil(refresh(pathOf(path), event.ports[0]));
 });
+
+// 检查更新 in the menu (app/menu.tsx) found a newer deploy and is about to
+// reload: fetch the page now, so a slow reload cannot get the old copy.
+async function refresh(path, port) {
+  try {
+    const response = isPage(path) && (await fetch(path, { cache: "no-store" }));
+    if (response?.ok) await (await caches.open(PAGES)).put(path, response);
+  } catch {}
+  port?.postMessage("done");
+}
 
 async function precache(urls) {
   const [pages, statics, assets] = await Promise.all(OWN.map((name) => caches.open(name)));

@@ -28,6 +28,8 @@ uv run scripts/font-subset.py <原字体目录>  # 重新生成中文字体子�
 | `app/site.ts` | 域名 `SITE_URL`、站点名 `SITE_NAME`（单词悠）、默认描述和关键词、Open Graph、主题色 |
 | `app/splash.tsx`、`app/splash.css` | 启动动画 |
 | `app/pwa.tsx`、`public/sw.js` | Service worker 的注册和本体（见下文「PWA」） |
+| `app/menu.tsx`、`app/menu.css` | 右上角菜单：全屏、建议反馈、检查更新 |
+| `app/version.json/route.ts` | 构建版本号，给「检查更新」用（见下文「PWA」） |
 | `app/manifest.ts`、`app/sitemap.ts`、`app/robots.ts` | Web App Manifest、sitemap、robots.txt |
 | `app/not-found.tsx` | 404 页面 |
 | `app/icon.svg`、`app/apple-icon.png`、`public/icons/`、`public/og.jpg` | 网站图标、iOS 主屏幕图标、PWA 图标、分享图；PNG 和 JPG 都由 `pnpm icons` 生成 |
@@ -81,7 +83,8 @@ uv run scripts/font-subset.py <原字体目录>  # 重新生成中文字体子�
 
 - 界面文字用中文，英文单词和英文标签加 `lang="en"`（会切换成 Fredoka 字体）。
 - 按钮的 `aria-label` 用中文。
-- 键盘：卡片页 ←/→ 翻页，Enter 朗读，空格显示或隐藏中文；Esc 或 Backspace 返回上一级。焦点在按钮或链接上时，Enter 和空格交给该元素自己处理。快捷键在 `home.tsx` 的全局 `keydown` 里处理，改按钮或焦点逻辑时要一起检查。
+- 键盘：卡片页 ←/→ 翻页，Enter 朗读，空格显示或隐藏中文；Esc 或 Backspace 返回上一级。焦点在按钮或链接上时，Enter 和空格交给该元素自己处理。快捷键在 `home.tsx` 的全局 `keydown` 里处理，改按钮或焦点逻辑时要一起检查。右上角菜单打开时，焦点在菜单里，按键交给菜单自己处理（`keydown` 会跳过 `[role="menu"]` 里的按键）。
+- 右上角菜单用 `@base-ui/react/menu`，弹出层渲染在 `<body>` 下、不在 `.book` 里，所以 `menu.css` 里的颜色是直接写的，没有用 `.book` 的变量。iPhone 的 Safari 不支持全屏，菜单里就不显示「全屏」。
 - 手机上左右滑动翻页（阈值 55px）。
 - 翻页动画会同时渲染离开和进入的两张卡片（`previous` 和 `index`），系统开启「减少动态效果」时不播放动画。
 - 图片用普通 `<img>`，没有用 `next/image`。
@@ -106,7 +109,8 @@ uv run scripts/font-subset.py <原字体目录>  # 重新生成中文字体子�
 - `public/sw.js` 是手写的 service worker，只在生产构建里由 `app/pwa.tsx` 注册，`pnpm dev` 不受影响。要在本地测试，就 `pnpm build` 后再 `pnpm start`。
 - 缓存策略：页面网络优先（3 秒没响应或离线时用缓存，没缓存过的路径重定向到 `/`）；`/_next/static` 缓存优先；插画、发音、字体、图标 stale-while-revalidate，并且会把 `<audio>` 的 Range 请求切片成 206 响应（Safari 要求这样）。
 - 页面加载完、空闲时，`pwa.tsx` 会把全部页面、插画、发音和已加载的静态文件发给 SW 下载；开了省流量模式时只发已加载的文件。SW 发现 `/_next/static` 的文件列表变了（说明有新部署）时，会重新下载所有页面，再删掉旧文件。
-- 改 `sw.js` 的缓存逻辑时，把顶部的 `VERSION` 加一，激活时会删除旧版本的缓存。只改内容（新单词、新部署）不需要改版本号。
+- 改 `sw.js` 的缓存逻辑（缓存的名字、存什么、怎么存）时，把顶部的 `VERSION` 加一，激活时会删除旧版本的缓存，所有插画和发音会重新下载一遍。只改内容（新单词、新部署），或者加一种不碰已有缓存的消息，都不需要改版本号。
+- 检查更新：`next.config.mjs` 在每次构建时生成一个北京时间的版本号（例如 `2026.12.19 14:30`），放进 `process.env.WORDYOU_VERSION`。菜单里显示它，`/version.json` 也返回它。点「检查更新」时，`menu.tsx` 用 `cache: "no-store"` 取 `/version.json` 来比较：一样就显示「已是最新版本」；不一样就先发 `refresh` 消息，让 SW 重新下载当前页面，再刷新页面。刷新后 `pwa.tsx` 照常发 `precache`，SW 发现是新部署，会更新其余页面，补下新单词的插画和发音。联网时打开网站本来就会拿到最新页面（网络优先），所以检查更新主要给一直开着、没有重新打开的 PWA 用。
 - 启动动画 `splash.tsx` 是 `app/icon.svg` 拆开分组后的副本。改了 `icon.svg` 后，要同步更新 `splash.tsx` 里的 SVG，并重新运行 `pnpm icons`。
 
 ## 样式
