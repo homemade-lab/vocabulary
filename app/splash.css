@@ -1,0 +1,114 @@
+/* Loading screen (app/splash.tsx). Same gradient as .book in book.css. */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at top, #fffdf4, #fff6df);
+  transition: opacity 0.25s ease-out, visibility 0.25s;
+  /* Fallback if the script never runs or never finishes. */
+  animation: splash-away 0.25s 6s forwards;
+}
+.splash.leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+@keyframes splash-away {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@media (scripting: none) {
+  .splash {
+    display: none;
+  }
+}
+.splash svg {
+  width: min(40vw, 180px);
+  height: auto;
+  overflow: visible;
+  margin-bottom: 6vh;
+}
+.splash svg * {
+  transform-box: view-box;
+}
+.splash-shadow {
+  opacity: 0.13;
+  transform-origin: 50px 106px;
+}
+.splash-pop {
+  transform-origin: 50px 90px;
+}
+.splash-braid {
+  transform-origin: 21px 65px;
+}
+.splash-hat {
+  transform-origin: 50px 40px;
+}
+.splash-eyes {
+  transform-origin: 50px 61px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .splash-pop {
+    animation: splash-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  .splash-bob {
+    animation: splash-bob 1.1s ease-in-out infinite;
+  }
+  .splash-shadow {
+    animation: splash-shadow 1.1s ease-in-out infinite;
+  }
+  .splash-braid {
+    animation: splash-swing 1.1s ease-in-out infinite;
+  }
+  .splash-hat {
+    animation: splash-hat 1.1s 0.12s ease-in-out infinite;
+  }
+  .splash-eyes {
+    animation: splash-blink 2.6s 0.6s infinite;
+  }
+}
+@keyframes splash-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+@keyframes splash-bob {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes splash-shadow {
+  50% {
+    transform: scale(0.8);
+    opacity: 0.08;
+  }
+}
+@keyframes splash-swing {
+  0%,
+  100% {
+    transform: rotate(7deg);
+  }
+  50% {
+    transform: rotate(-9deg);
+  }
+}
+@keyframes splash-hat {
+  50% {
+    transform: translateY(-2.5px) rotate(-2deg);
+  }
+}
+@keyframes splash-blink {
+  0%,
+  88%,
+  100% {
+    transform: scaleY(1);
+  }
+  93% {
+    transform: scaleY(0.1);
+  }
+}

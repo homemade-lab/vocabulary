@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 import {
   ArrowLeft,
   ChevronLeft,
@@ -13,19 +14,46 @@ import {
 import { Tabs, TabsList, TabsTab, TabsPanel } from "@/components/ui/tabs";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { groups, words } from "./words";
+import {
+  cardsFor,
+  describe,
+  groups,
+  levelImages,
+  parsePath,
+  pathFor,
+  words,
+} from "./words";
 import "./book.css";
+
+// History: the URL says which tab or group is shown (see words.ts). Every entry
+// this page pushes carries `wy: 1`, so going back can use history.back() there,
+// and falls back to the parent page when the site was opened directly on a
+// group. Opening a card pushes an entry with the same URL and `card: <id>`, so
+// the system back button closes the card and a reload reopens it; flipping
+// cards replaces the entry. `y` keeps each entry's scroll position for when it
+// is shown again.
+type Entry = { wy?: 1; card?: number; y?: number };
+const entry = (): Entry => window.history.state ?? {};
+
+function go(path: string, push: boolean, card?: number) {
+  if (push)
+    window.history.replaceState(
+      { ...window.history.state, y: window.scrollY },
+      "",
+    );
+  const state: Entry = { wy: push ? 1 : entry().wy, card };
+  window.history[push ? "pushState" : "replaceState"](state, "", path);
+}
+
+/** A click that should stay in the page rather than open a new tab or window. */
+const plainClick = (e: React.MouseEvent) =>
+  !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
 
 const noopSubscribe = () => () => {};
 const currentYear = () => new Date().getFullYear();
 
 const modes = ["主题", "词性", "难度"];
 const icons = [LayoutGrid, Shapes, ChartNoAxesColumnIncreasing];
-const levelImages = [
-  "/illustrations/levels/starter.webp",
-  "/illustrations/levels/mover.webp",
-  words.find((word) => word.id === 26)!.image,
-];
 
 function FullscreenButton() {
   const [full, setFull] = useState(false);
@@ -54,17 +82,17 @@ function FullscreenButton() {
 
 export default function Home() {
   const year = useSyncExternalStore(noopSubscribe, currentYear, currentYear);
-  const [mode, setMode] = useState(0);
-  const [group, setGroup] = useState<number | null>(null);
+  const pathname = usePathname();
+  const { mode, group } = parsePath(pathname) ?? { mode: 0, group: null };
   const [index, setIndex] = useState<number | null>(null);
   const [translation, setTranslation] = useState(false);
   const [previous, setPrevious] = useState<number | null>(null);
   const audio = useRef<HTMLAudioElement>(null);
   const [audioError, setAudioError] = useState(false);
   const touch = useRef<number | null>(null);
-  const scroll = useRef([0, 0]);
-  const cards = words.filter((w) => w.groups[mode] === group);
-  const word = index === null ? null : cards[index];
+  const restore = useRef<number | null>(null);
+  const cards = cardsFor(mode, group);
+  const word = index === null ? null : (cards[index] ?? null);
   const label = group === null ? null : groups[mode][group];
   function play() {
     const player = audio.current;
@@ -76,34 +104,72 @@ export default function Home() {
         setAudioError(true);
     });
   }
-  function step(delta: number) {
-    if (cards.length < 2) return;
+  function show(i: number | null, animate = false) {
     audio.current?.pause();
     setAudioError(false);
     setPrevious(
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? null
-        : index,
+      animate &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? index
+        : null,
     );
     setTranslation(false);
-    setIndex((i) =>
-      i === null ? null : (i + delta + cards.length) % cards.length,
-    );
+    setIndex(i);
   }
-  function leaveCard() {
-    audio.current?.pause();
-    setAudioError(false);
-    setPrevious(null);
-    setIndex(null);
-    setTranslation(false);
+  function navigate(path: string, push: boolean, card?: number) {
+    restore.current = null;
+    go(path, push, card);
+  }
+  function step(delta: number) {
+    if (index === null || cards.length < 2) return;
+    const next = (index + delta + cards.length) % cards.length;
+    show(next, true);
+    navigate(pathname, false, cards[next].id);
+  }
+  function openCard(i: number) {
+    navigate(pathname, true, cards[i].id);
+    show(i);
+    window.scrollTo(0, 0);
   }
   function back() {
-    if (index !== null) {
-      leaveCard();
-    } else setGroup(null);
-    const y = scroll.current[index !== null ? 1 : 0];
-    requestAnimationFrame(() => window.scrollTo(0, y));
+    if (group === null) return;
+    if (entry().wy) return window.history.back();
+    // Opened straight on this group: replace it with its home tab.
+    show(null);
+    navigate(pathFor({ mode, group: null }), false);
+    window.scrollTo(0, 0);
   }
+  useEffect(() => {
+    window.history.scrollRestoration = "manual";
+    /** Shows what the current history entry says: its card, its scroll position. */
+    function sync() {
+      const { card, y } = entry();
+      const view = parsePath(window.location.pathname);
+      const i =
+        view && card !== undefined
+          ? cardsFor(view.mode, view.group).findIndex((w) => w.id === card)
+          : -1;
+      show(i < 0 ? null : i);
+      restore.current = y ?? 0;
+    }
+    // After a reload the entry still names the open card (the server rendered
+    // the list; the splash screen covers the switch).
+    if (entry().card !== undefined) sync();
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+    // `show` only touches refs and state setters, so the first one is enough.
+  }, []);
+  useEffect(() => {
+    // Restore scroll once the view of the entry we went back to is on screen.
+    if (restore.current === null || window.location.pathname !== pathname)
+      return;
+    const y = restore.current;
+    restore.current = null;
+    requestAnimationFrame(() => window.scrollTo(0, y));
+  });
+  useEffect(() => {
+    document.title = describe({ mode, group }).fullTitle;
+  }, [mode, group]);
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (
@@ -145,18 +211,20 @@ export default function Home() {
     <div className="book">
       <header>
         <div className="bar">
-          <button
+          <a
             className="logo"
-            aria-label="WordYou 首页"
-            onClick={() => {
-              setGroup(null);
-              leaveCard();
-              setMode(0);
+            href="/"
+            aria-label="单词悠 首页"
+            onClick={(e) => {
+              if (!plainClick(e)) return;
+              e.preventDefault();
+              if (pathname !== "/" || index !== null) navigate("/", true);
+              show(null);
               window.scrollTo(0, 0);
             }}
           >
-            Word<span>You</span>
-          </button>
+            单词<span>悠</span>
+          </a>
           <FullscreenButton />
         </div>
       </header>
@@ -167,7 +235,12 @@ export default function Home() {
               <i />
               今天想学什么<span>？</span>
             </h1>
-            <Tabs value={mode} onValueChange={(v) => setMode(Number(v))}>
+            <Tabs
+              value={mode}
+              onValueChange={(v) =>
+                navigate(pathFor({ mode: Number(v), group: null }), false)
+              }
+            >
               <TabsList aria-label="浏览方式">
                 {modes.map((name, i) => {
                   const Icon = icons[i];
@@ -184,14 +257,16 @@ export default function Home() {
                   <div className={m === 1 ? "tiles parts" : "tiles"}>
                     {items.map(([en, zh], g) => {
                       const first = words.find((w) => w.groups[m] === g)!;
+                      const href = pathFor({ mode: m, group: g });
                       return (
                         <Card
                           key={en}
                           className={"tile tone" + (m === 2 ? g : first.tone)}
-                          render={<button />}
-                          onClick={() => {
-                            scroll.current[0] = scrollY;
-                            setGroup(g);
+                          render={<a href={href} />}
+                          onClick={(e) => {
+                            if (!plainClick(e)) return;
+                            e.preventDefault();
+                            navigate(href, true);
                             window.scrollTo(0, 0);
                           }}
                         >
@@ -261,8 +336,8 @@ export default function Home() {
                   }}
                 >
                   {[previous, index].map((i) => {
-                    if (i === null) return null;
-                    const card = cards[i];
+                    const card = i === null ? undefined : cards[i];
+                    if (!card) return null;
                     const leaving = i === previous;
                     return (
                       <Card
@@ -318,11 +393,7 @@ export default function Home() {
                     key={w.id}
                     className={"small tone" + w.tone}
                     render={<button />}
-                    onClick={() => {
-                      scroll.current[1] = scrollY;
-                      setIndex(i);
-                      window.scrollTo(0, 0);
-                    }}
+                    onClick={() => openCard(i)}
                   >
                     <img className="art" src={w.image} alt="" draggable={false} />
                     <strong lang="en">{w.en}</strong>

@@ -8,6 +8,8 @@ International License (CC BY 4.0):
 - public/illustrations/  (word illustrations, paper.svg, sprig.svg)
 - public/audio/          (word pronunciations)
 - app/icon.svg
+- app/apple-icon.png, public/icons/  (app icons rendered from app/icon.svg)
+- public/og.jpg          (share image made from app/icon.svg)
 
 Full license text: https://creativecommons.org/licenses/by/4.0/legalcode
 Summary:           https://creativecommons.org/licenses/by/4.0/

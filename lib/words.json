@@ -530,6 +530,22 @@
       "reviewStatus": "已通过"
     },
     {
+      "id": 40,
+      "en": "walk",
+      "zh": "走路",
+      "topic": "Actions",
+      "topicZh": "动作",
+      "partOfSpeech": "Verb",
+      "partOfSpeechZh": "动词",
+      "level": 2,
+      "cambridgeLevel": "Pre A1 Starters",
+      "sourcePage": 7,
+      "audioFile": "walk.mp3",
+      "imageFile": "40-walk.webp",
+      "status": "新增",
+      "reviewStatus": "已通过"
+    },
+    {
       "id": 33,
       "en": "jump",
       "zh": "跳",
@@ -638,22 +654,6 @@
       "sourcePage": 5,
       "audioFile": "draw.mp3",
       "imageFile": "39-draw.webp",
-      "status": "新增",
-      "reviewStatus": "已通过"
-    },
-    {
-      "id": 40,
-      "en": "walk",
-      "zh": "走路",
-      "topic": "Actions",
-      "topicZh": "动作",
-      "partOfSpeech": "Verb",
-      "partOfSpeechZh": "动词",
-      "level": 2,
-      "cambridgeLevel": "Pre A1 Starters",
-      "sourcePage": 7,
-      "audioFile": "walk.mp3",
-      "imageFile": "40-walk.webp",
       "status": "新增",
       "reviewStatus": "已通过"
     },
