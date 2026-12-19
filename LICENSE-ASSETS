@@ -1,0 +1,37 @@
+WordYou · 单词悠 — Art and Audio License
+
+Copyright (c) 2026 Homemade Lab
+
+The following files are licensed under the Creative Commons Attribution 4.0
+International License (CC BY 4.0):
+
+- public/illustrations/  (word illustrations, paper.svg, sprig.svg)
+- public/audio/          (word pronunciations)
+- app/icon.svg
+
+Full license text: https://creativecommons.org/licenses/by/4.0/legalcode
+Summary:           https://creativecommons.org/licenses/by/4.0/
+
+You may copy, share and adapt these files for any purpose, including
+commercially, as long as you give appropriate credit, link to the license,
+and indicate if changes were made. Suggested credit:
+
+    Illustrations and audio from WordYou by Homemade Lab, CC BY 4.0
+
+How these files were made:
+
+- The word illustrations were generated with AI image tools from prompts
+  written by the authors (see scripts/art-prompts.mjs), then selected by
+  the authors.
+- The pronunciations were synthesized with Alibaba Cloud Model Studio
+  CosyVoice text-to-speech (see scripts/voice-preview.mjs).
+
+The files are provided "as is", without warranty of any kind. Use of the
+generation services above is also subject to those services' own terms.
+
+---
+
+本目录下的插画、发音和图标采用 CC BY 4.0 许可：可以自由复制、分享和改编，
+包括商用，但需要署名（例如「插画和发音来自 WordYou · Homemade Lab，CC BY 4.0」）、
+附上许可链接，并注明是否做过修改。插画由 AI 根据作者编写的提示词生成后人工挑选，
+发音由阿里云百炼 CosyVoice 合成。

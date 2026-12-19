@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+  <defs>
+    <g id="braid" fill="#543125">
+      <path d="M23 64Q7 63 12 75Q3 80 9 87Q4 90 4 98Q15 99 16 90Q24 88 22 81Q31 76 23 64"/>
+      <path d="M12 68Q23 68 22 77Q13 76 12 68M9 79Q19 78 19 86Q11 86 9 79" fill="#854831"/>
+      <path d="M12 86Q0 78 2 90Q5 94 12 90Q19 99 22 90Q23 84 12 86" fill="#f65f50"/>
+    </g>
+  </defs>
+  <use href="#braid"/>
+  <use href="#braid" transform="translate(100 0) scale(-1 1)"/>
+  <ellipse cx="50" cy="40" rx="49" ry="16" fill="#dd8a24"/>
+  <path fill="#543125" d="M14 62Q9 21 50 21Q91 21 86 62Q86 83 50 83T14 62"/>
+  <g fill="#ffba8c">
+    <circle cx="19" cy="63" r="8"/>
+    <circle cx="81" cy="63" r="8"/>
+  </g>
+  <path fill="#ffd6ae" d="M20 60Q20 32 50 32T80 60Q83 86 50 86T20 60"/>
+  <path fill="#543125" d="M16 61Q13 27 50 27T84 61Q71 59 64 43Q61 49 52 50L54 43Q49 51 36 52L39 45Q31 56 16 61"/>
+  <path d="M36 59v4m28-4v4m-20 6q6 8 12 0" fill="none" stroke="#402821" stroke-width="4.6" stroke-linecap="round"/>
+  <path d="M27 69h6m34 0h6" stroke="#ff8c79" stroke-width="6" stroke-linecap="round"/>
+  <path fill="#ffbf36" d="M18 34Q20 2 50 2T82 34"/>
+  <path d="M31 17q4-6 12-7" fill="none" stroke="#ffdf7b" stroke-width="5" stroke-linecap="round"/>
+  <path fill="#269362" d="M20 22Q50 14 80 22L82 32H18Z"/>
+  <path fill="#ffcb4a" d="M1 40Q3 26 50 26T99 40Q98 45 91 43Q50 34 9 43Q2 45 1 40"/>
+</svg>
